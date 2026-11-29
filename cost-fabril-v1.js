@@ -27,7 +27,7 @@
   const kgMoney=v=>(Number.isFinite(v)?v:0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:4})+'/kg';
   const pct=v=>(Number.isFinite(v)?v:0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
 
-  const GROUP_KEYS=new Set(['aluguel','energia','folha','producao','aparaKg','embalagem','depBase','manValor','roscaValor','reservaValor']);
+  const GROUP_KEYS=new Set(['aluguel','energia','folha','producao','aparaKg','embalagem','depBase','manValor','roscaValor','outrosValor']);
   const DECIMAL_KEYS=new Set(['reprocKg','formula','depPct','manPct','roscaMeses']);
 
   function groupDigits(digits){
@@ -214,10 +214,10 @@
         <div class="cfMiniResult"><div><span>Custo mensal equivalente</span><b id="cfRoscaMes">R$ 0,00</b></div><div><span>Rosca por kg produzido</span><b id="cfRoscaKg">R$ 0,00/kg</b></div></div>
       </div>
       <div class="cfField full">
-        <label>11. Reserva para máquina nova (opcional)</label>
-        <div class="cfHelp">Valor que você decide guardar para renovar o equipamento. Não é depreciação nem despesa contábil; aparece separado e não aumenta o custo fabril.</div>
-        <input data-cf="reservaValor" inputmode="decimal" placeholder="Reserva mensal — Ex.: 1.250"><label style="margin-top:12px">Incluir reserva no preço calculado?</label><select data-cf="reservaIncluir" id="cfReservaIncluir"><option value="nao">Não — mostrar somente como reserva</option><option value="sim">Sim — incluir na meta de preço por kg</option></select><div class="cfHelp">Quando SIM, a reserva aumenta a meta de preço por kg, mas continua fora do custo contábil industrial.</div>
-        <div class="cfMiniResult"><div><span>Reserva por kg (informativo)</span><b id="cfReservaKg">R$ 0,00/kg</b></div></div>
+        <label>11. Outros custos e encargos (opcional)</label>
+        <div class="cfHelp">Água, internet, sistemas, contabilidade, seguros, despesas administrativas e juros. Informe apenas valores ainda não lançados nos campos anteriores. Não inclua o principal de financiamentos.</div>
+        <label>Valor mensal — R$</label><input data-cf="outrosValor" inputmode="decimal" placeholder="Ex.: 1.500">
+        <div class="cfMiniResult"><div><span>Outros custos mensais</span><b id="cfOutrosMes">R$ 0,00</b></div><div><span>Outros custos por kg</span><b id="cfOutrosKg">R$ 0,00/kg</b></div></div>
       </div>
       <div class="cfMainResult">
         <span id="cfCustoFinalTitulo">CUSTO FINAL DO PRODUTO</span>
@@ -235,7 +235,7 @@
         <div class="cfRow" id="cfDepRow"><span>Depreciação por kg</span><b id="cfDepreciacaoKg">R$ 0,00/kg</b></div>
         <div class="cfRow strong"><span>Custo industrial por kg</span><b id="cfIndustrialKg">R$ 0,00/kg</b></div>
         <div class="cfRow"><span>Preço da formulação por kg</span><b id="cfFormulaKg">R$ 0,00/kg</b></div>
-        <div class="cfRow"><span>Reserva para máquina nova (fora do custo)</span><b id="cfReservaResumo">R$ 0,00/mês</b></div><div class="cfRow strong"><span>Total dos custos mensais</span><b id="cfTotalMensal">R$ 0,00</b></div>
+        <div class="cfRow"><span>Outros custos e encargos por kg</span><b id="cfOutrosResumo">R$ 0,00/kg</b></div><div class="cfRow strong"><span>Total dos custos mensais</span><b id="cfTotalMensal">R$ 0,00</b></div>
       </div>
 
       <div class="cfReportWrap">
@@ -355,14 +355,13 @@
 
     const roscaMes=val('roscaMeses')>0?val('roscaValor')/val('roscaMeses'):0;
     const roscaKg=prod>0?roscaMes/prod:0;
-    const reservaMes=val('reservaValor');
-    const reservaKg=prod>0?reservaMes/prod:0;
+    const outrosMes=val('outrosValor');
+    const outrosKg=prod>0?outrosMes/prod:0;
     const industrialMes=baseMan+manMes+roscaMes;
     const industrialKg=prod>0?industrialMes/prod:0;
     const formulaMes=prod*formula;
-    const totalMensal=industrialMes+formulaMes;
-    const reservaIncluir=String(root?.querySelector('#cfReservaIncluir')?.value||'nao')==='sim';
-    const finalKg=industrialKg+formula+(reservaIncluir?reservaKg:0);
+    const totalMensal=industrialMes+formulaMes+outrosMes;
+    const finalKg=industrialKg+formula+outrosKg;
 
     setText('cfAparaPct',pct(aparaPct));
     setText('cfReprocMes',money(reprocMes));
@@ -372,8 +371,9 @@
     setText('cfRoscaMes',money(roscaMes));
     setText('cfRoscaKg',kgMoney(roscaKg));
     setText('cfRoscaResumoKg',kgMoney(roscaKg));
-    setText('cfReservaKg',kgMoney(reservaKg));
-    setText('cfReservaResumo',money(reservaMes)+'/mês');
+    setText('cfOutrosKg',kgMoney(outrosKg));
+    setText('cfOutrosMes',money(outrosMes));
+    setText('cfOutrosResumo',kgMoney(outrosKg));
     setText('cfManMes',money(manMes));
     setText('cfManKg',kgMoney(manKg));
     setText('cfManBaseTexto','Base: aluguel + energia + folha + reprocesso + embalagem'+(depOn?' + depreciação':'')+' = '+money(baseMan)+'.');
@@ -392,7 +392,7 @@
     setText('cfFormulaKg',kgMoney(formula));
     setText('cfTotalMensal',money(totalMensal));
     setText('cfCustoFinal',kgMoney(finalKg));
-    setText('cfCustoFinalTitulo',reservaIncluir?'CUSTO + META DE RESERVA POR KG':'CUSTO FINAL DO PRODUTO');
+    setText('cfCustoFinalTitulo','CUSTO TOTAL GERENCIAL POR KG');
   }
 
 
@@ -425,15 +425,14 @@
     const manKg=prod>0?manMes/prod:0;
     const roscaMes=val('roscaMeses')>0?val('roscaValor')/val('roscaMeses'):0;
     const roscaKg=prod>0?roscaMes/prod:0;
-    const reservaIncluir=String(root?.querySelector('#cfReservaIncluir')?.value||'nao')==='sim';
-    const reservaMes=val('reservaValor');
-    const reservaKg=prod>0?reservaMes/prod:0;
+    const outrosMes=val('outrosValor');
+    const outrosKg=prod>0?outrosMes/prod:0;
     const industrialMes=baseMan+manMes+roscaMes;
     const industrialKg=prod>0?industrialMes/prod:0;
     const formulaMes=prod*formula;
-    const totalMensal=industrialMes+formulaMes;
-    const finalKg=industrialKg+formula+(reservaIncluir?reservaKg:0);
-    return {prod,aluguel,energia,folha,apara,reprocUnit,formula,embalagem,depOn,depBase,depPct,depMes,depKg,aparaPct,reprocMes,reprocKg,aluguelKg,energiaKg,folhaKg,embalagemKg,baseMan,manMode,manPct,manMes,manKg,roscaMes,roscaKg,reservaMes,reservaKg,reservaIncluir,industrialMes,industrialKg,formulaMes,totalMensal,finalKg};
+    const totalMensal=industrialMes+formulaMes+outrosMes;
+    const finalKg=industrialKg+formula+outrosKg;
+    return {prod,aluguel,energia,folha,apara,reprocUnit,formula,embalagem,depOn,depBase,depPct,depMes,depKg,aparaPct,reprocMes,reprocKg,aluguelKg,energiaKg,folhaKg,embalagemKg,baseMan,manMode,manPct,manMes,manKg,roscaMes,roscaKg,outrosMes,outrosKg,industrialMes,industrialKg,formulaMes,totalMensal,finalKg};
   }
 
   function reportNumber(v,dec){
@@ -554,7 +553,7 @@
     if(d.depOn)y=row('Depreciação das máquinas',money(d.depMes),kgMoney(d.depKg),y,false);
     y=row('Custo industrial',money(d.industrialMes),kgMoney(d.industrialKg),y,true);
     y=row('Formulação',money(d.formulaMes),kgMoney(d.formula),y,false);
-    if(d.reservaIncluir)y=row('Reserva (meta de preço)',money(d.reservaMes),kgMoney(d.reservaKg),y,false);
+    y=row('Outros custos e encargos',money(d.outrosMes),kgMoney(d.outrosKg),y,false);
     y=row('TOTAL DOS CUSTOS MENSAIS',money(d.totalMensal),kgMoney(d.finalKg),y,true);
 
     y+=26;
@@ -593,7 +592,7 @@
         ?'A depreciação mensal é base de cálculo × percentual mensal.'
         :'A depreciação não foi incluída neste relatório.',
       'Custo industrial por kg = custos fabris mensais ÷ produção mensal.',
-      'Custo final por kg = custo industrial por kg + preço da formulação por kg.'
+      'Custo final por kg = custo industrial + formulação + outros custos por kg.'
     ];
     for(const n of notes){text('•',M+4,y,19,true,'#f59e0b');y=wrap(n,M+28,y,W-M*2-28,17,'#374151',false)+30}
 
