@@ -1,6 +1,6 @@
 {
-  "version": "1.0.892",
-  "title": "DF EXTRUSOR PRO — Atualização do custo fabril",
-  "message": "Item 11: Outros custos e encargos, cálculo por kg e relatório PDF atualizado.",
+  "version": "1.0.893",
+  "title": "DF EXTRUSOR PRO — Atualização da interface",
+  "message": "Removido assistente de voz; manual escrito preservado. Outros custos e encargos disponíveis.",
   "updatedAt": "2026-11-28"
 }
