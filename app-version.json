@@ -1,6 +1,6 @@
 {
-  "version": "1.0.894",
+  "version": "1.0.895",
   "title": "DF EXTRUSOR PRO — Fechamento por período",
-  "message": "Filtro por data inicial e final no fechamento de extrusão e relatório PDF por período.",
+  "message": "Filtro por datas e relatório por período na Produção e Formulação.",
   "updatedAt": "2026-12-02"
 }
